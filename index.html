@@ -1830,17 +1830,67 @@
                 <p>Let’s turn your ideas into something extraordinary.</p>
                 <ul>
                     <li><a href="mailto:bhattiharis813@gmail.com">Email: bhattiharis813@gmail.com</a></li>
-                    <li><a href="https://wa.me/923197748065" target="_blank" rel="noopener">WhatsApp: +92 3197748065</a></li>
+                    <li><a href="https://wa.me/923197748065" target="_blank" rel="noopener">WhatsApp: +92 3197748065</a>
+                    </li>
                     <li><a href="https://instagram.com/haris_422" target="_blank" rel="noopener">Instagram:
                             @haris</a></li>
-                    <li><a href="https://www.behance.net/harisbhatti813" target="_blank" rel="noopener">Behance: harisbhatti813</a></li>
                 </ul>
             </div>
-            <form><label>Your name<input name="name" required></label><label>Your email<input name="email" type="email"
-                        required></label><label>About your project<textarea name="message" rows="4"
-                        required></textarea></label><button class="btn solid">Send message</button>
-                <p id="note" role="status"></p>
+            <form id="contact-form" action="https://formspree.io/f/mqpbjzvv" method="POST">
+                <label>
+                    Your name
+                    <input type="text" name="name" required>
+                </label>
+
+                <label>
+                    Your email
+                    <input type="email" name="email" required>
+                </label>
+
+                <label>
+                    About your project
+                    <textarea name="message" rows="4" required></textarea>
+                </label>
+
+                <button class="btn solid" type="submit">Send message</button>
+
+                <p id="note" role="status" aria-live="polite"></p>
             </form>
+
+            <script>
+                const form = document.getElementById("contact-form");
+                const note = document.getElementById("note");
+
+                form.addEventListener("submit", async (event) => {
+                    event.preventDefault(); // Stops the browser redirect
+                    note.textContent = "Sending...";
+
+                    try {
+                        const response = await fetch(form.action, {
+                            method: form.method,
+                            body: new FormData(form),
+                            headers: {
+                                "Accept": "application/json" // Tells Formspree to return JSON instead of redirecting
+                            }
+                        });
+
+                        if (response.ok) {
+                            note.textContent = "Thanks! Your message has been sent.";
+                            form.reset(); // Clears the input fields
+                        } else {
+                            const data = await response.json();
+                            if (data.errors) {
+                                note.textContent = data.errors.map(err => err.message).join(", ");
+                            } else {
+                                note.textContent = "Oops! There was a problem submitting your form.";
+                            }
+                        }
+                    } catch (error) {
+                        note.textContent = "Network error. Please check your connection and try again.";
+                    }
+                });
+            </script>
+
         </section>
     </main>
     <!-- Saved earlier project entries, hidden until you are ready:
@@ -1879,7 +1929,7 @@
         d.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1) });
         d.onclick = e => { if (e.target === d) d.close() };
         const fb = document.querySelectorAll('.filters button'); fb.forEach(b => b.onclick = () => { fb.forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('.gallery article').forEach(a => a.hidden = b.textContent !== 'All' && a.dataset.c !== b.textContent) });
-        document.querySelector('form').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target); const a = document.createElement('a'); a.href = 'mailto:bhattiharis813@gmail.com?subject=' + encodeURIComponent('Project enquiry from ' + f.get('name')) + '&body=' + encodeURIComponent(f.get('message') + '\n\nReply to: ' + f.get('email')); a.click(); document.getElementById('note').textContent = 'Your email app should open with the message ready. If it doesn’t, write to hello@yourdomain.com.' };
+
         const m = document.querySelector('.menu'), n = document.getElementById('nav');
         const menu = v => { n.classList.toggle('on', v); m.setAttribute('aria-expanded', v); m.setAttribute('aria-label', v ? 'Close menu' : 'Open menu') };
         m.onclick = () => menu(!n.classList.contains('on')); n.onclick = e => { if (e.target.tagName === 'A') menu(false) };
